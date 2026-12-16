@@ -192,3 +192,7 @@ select.dd:hover{color:var(--white);border-color:rgba(255,255,255,.28)}select.dd 
 
 /* chart title: fixed-width slot for the percentage so the week selector does not shift between 9.6% and 11.3% */
 #wowT .good, #wowT .bad { display: inline-block; min-width: 4.4em; font-variant-numeric: tabular-nums; }
+
+/* Q1 Pacing when it runs above the goal */
+.pb-hl.pb-over .pb-fill { background: var(--orange); }
+.pb-hl.pb-over .pb-val { color: var(--orange); }
