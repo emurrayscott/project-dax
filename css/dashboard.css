@@ -189,3 +189,6 @@ select.dd:hover{color:var(--white);border-color:rgba(255,255,255,.28)}select.dd 
 
 /* header logo: show the app icon as a rounded square, not a circle */
 .brand img { border-radius: 7px; height: 30px; width: 30px; }
+
+/* chart title: fixed-width slot for the percentage so the week selector does not shift between 9.6% and 11.3% */
+#wowT .good, #wowT .bad { display: inline-block; min-width: 4.4em; font-variant-numeric: tabular-nums; }
