@@ -110,15 +110,17 @@ function buildDaily(){var tb=document.getElementById('dailyBody');if(!tb)return;
   var tick=function(c){return c<=DT.target*0.8?'t-g':(c<=DT.target?'t-y':'t-r');};
   var vs=function(c){var p=(c-DT.avgCpa)/DT.avgCpa*100,up=p>0;return '<span class="'+(up?'bad':'good')+'"><span class="arw">'+(up?'&#x25B2;':'&#x25BC;')+'</span>'+(up?'+':'&minus;')+Math.abs(p).toFixed(0)+'%</span>';};
   var bar=function(v,m,cls){return '<span class="dbar"><i class="'+cls+'" style="width:'+(v/m*100).toFixed(1)+'%"></i></span>';};
-  var pend='<span class="dim">Pending</span>',h='',T={s:0,u:0,p:0,ps:0};
-  for(var w=0;w*7<n;w++){var a=w*7,b=Math.min(a+7,n),W={s:0,u:0,p:0,ps:0};
-    for(var i=a;i<b;i++){var c=DT.spend[i]/subs[i];W.s+=DT.spend[i];W.u+=subs[i];if(paid[i]!=null){W.p+=paid[i];W.ps+=DT.spend[i];}
+  var pend='<span class="dim">Pending</span>',h='',T={s:0,u:0,p:0,ps:0,x:0};
+  // Pro has no trial, so a Pro purchase is paid on the day it happens, even in a week whose Plus trials are still open
+  var proOnly=function(v){return num(v)+' <span class="dim">Pro</span>';},pro=DT.pro||[];
+  for(var w=0;w*7<n;w++){var a=w*7,b=Math.min(a+7,n),W={s:0,u:0,p:0,ps:0,x:0};
+    for(var i=a;i<b;i++){var c=DT.spend[i]/subs[i];W.s+=DT.spend[i];W.u+=subs[i];if(paid[i]!=null){W.p+=paid[i];W.ps+=DT.spend[i];}else{W.x+=(pro[i]||0);}
       h+='<tr><td class="lead">'+DT.dow[i]+' '+DT.labels[i]+'</td><td>'+usd(DT.spend[i])+bar(DT.spend[i],mxS,'b-s')+'</td><td>'+num(subs[i])+bar(subs[i],mxU,'b-u')+'</td>'+
-         '<td><span class="tk '+tick(c)+'"></span>'+usd(c,2)+'</td><td>'+vs(c)+'</td><td>'+(paid[i]==null?pend:num(paid[i]))+'</td><td>'+(paid[i]==null?pend:usd(DT.cpp[i],2))+'</td></tr>';}
-    var d=b-a,wc=W.s/W.u;T.s+=W.s;T.u+=W.u;T.p+=W.p;T.ps+=W.ps;
+         '<td><span class="tk '+tick(c)+'"></span>'+usd(c,2)+'</td><td>'+vs(c)+'</td><td>'+(paid[i]==null?(pro.length?proOnly(pro[i]||0):pend):num(paid[i]))+'</td><td>'+(paid[i]==null?pend:usd(DT.cpp[i],2))+'</td></tr>';}
+    var d=b-a,wc=W.s/W.u;T.s+=W.s;T.u+=W.u;T.p+=W.p;T.ps+=W.ps;T.x+=W.x;
     h+='<tr class="wsub"><td class="lead">Week '+(w+1)+' subtotal<small>'+DT.labels[a]+' to '+DT.labels[b-1]+' &middot; '+d+' days</small></td><td>'+usd(W.s)+'<small>'+usd(Math.round(W.s/d))+'/day</small></td><td>'+num(W.u)+'<small>'+num(Math.round(W.u/d))+'/day</small></td>'+
-       '<td><span class="tk '+tick(wc)+'"></span>'+usd(wc,2)+'</td><td>'+vs(wc)+'</td><td>'+(W.p?num(W.p):pend)+'</td><td>'+(W.p?usd(W.ps/W.p,2):pend)+'</td></tr>';}
-  h+='<tr class="total"><td class="lead">Total</td><td>'+usd(T.s)+'</td><td>'+num(T.u)+'</td><td>'+usd(T.s/T.u,2)+'</td><td></td><td>'+num(T.p)+'</td><td>'+usd(T.ps/T.p,2)+'</td></tr>';
+       '<td><span class="tk '+tick(wc)+'"></span>'+usd(wc,2)+'</td><td>'+vs(wc)+'</td><td>'+(W.p?num(W.p):(W.x?proOnly(W.x):pend))+'</td><td>'+(W.p?usd(W.ps/W.p,2):pend)+'</td></tr>';}
+  h+='<tr class="total"><td class="lead">Total</td><td>'+usd(T.s)+'</td><td>'+num(T.u)+'</td><td>'+usd(T.s/T.u,2)+'</td><td></td><td>'+num(T.p+T.x)+'</td><td>'+usd(T.ps/T.p,2)+'</td></tr>';
   tb.innerHTML=h;}
 buildDaily();
 build();
